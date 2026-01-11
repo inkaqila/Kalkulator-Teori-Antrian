@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hasil Perhitungan M/M/2</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div class="brand">
+        <h1>Hasil Perhitungan Antrian M/M/2</h1>
+        <p class="sub">
+          Input: antar kedatangan = <b>{{ fmt(steps.interarrival) }}</b> menit,
+          pelayanan = <b>{{ fmt(steps.service_time) }}</b> menit, pelayan = <b>2</b>.
+        </p>
+      </div>
+      <div class="badge">Ringkasan + langkah hitung</div>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Ringkasan Hasil</p>
+
+      <div class="grid">
+        <div class="metric">
+          <div class="top">
+            <div class="name">λ (Laju kedatangan)</div>
+            <div class="value">{{ fmt(steps.lam) }}</div>
+          </div>
+          <div class="desc">
+            Rata-rata jumlah pelanggan yang datang per menit.
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="top">
+            <div class="name">μ (Laju pelayanan)</div>
+            <div class="value">{{ fmt(steps.mu) }}</div>
+          </div>
+          <div class="desc">
+            Rata-rata jumlah pelanggan yang bisa dilayani per menit oleh 1 pelayan.
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="top">
+            <div class="name">ρ (Utilisasi)</div>
+            <div class="value">{{ fmt(steps.rho_round) }}</div>
+          </div>
+          <div class="desc">
+            Seberapa sibuk pelayan. Contoh 0.38 artinya pelayan sibuk sekitar 38% dari waktu.
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="top">
+            <div class="name">W (Waktu dalam sistem)</div>
+            <div class="value">{{ fmt(steps.W_round) }} menit</div>
+          </div>
+          <div class="desc">
+            Rata-rata waktu yang dihabiskan pelanggan <b>mulai dari datang sampai selesai dilayani</b>
+            (termasuk menunggu + pelayanan).
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="top">
+            <div class="name">Wq (Waktu tunggu antrian)</div>
+            <div class="value">{{ fmt(steps.Wq_round) }} menit</div>
+          </div>
+          <div class="desc">
+            Rata-rata waktu yang dihabiskan pelanggan untuk <b>menunggu saja</b> sebelum mulai dilayani.
+            (Kalau hasilnya kecil, berarti antrian cepat bergerak.)
+          </div>
+        </div>
+
+        <div class="metric">
+          <div class="top">
+            <div class="name">Interpretasi singkat</div>
+            <div class="value">✅</div>
+          </div>
+          <div class="desc">
+            Dengan 2 pelayan, utilisasi <b>{{ fmt(steps.rho_round*100) }}%</b>. Artinya sistem tidak terlalu padat,
+            sehingga rata-rata pelanggan menunggu sekitar <b>{{ fmt(steps.Wq_round) }}</b> menit.
+          </div>
+        </div>
+      </div>
+
+      <div class="kembali">
+        <a href="{{ url_for('index') }}">← Kembali ke input</a>
+      </div>
+    </div>
+
+    <div class="card steps">
+      <p class="section-title">Proses Pengerjaan (Step-by-step)</p>
+
+      <h3>1) Laju Kedatangan (λ)</h3>
+      <ul>
+        <li>Rumus: λ = 1 / waktu antar kedatangan</li>
+        <li>λ asli = 1 / {{ fmt(steps.interarrival) }} = {{ steps.lam_raw }}</li>
+        <li>λ dibulatkan 2 angka = {{ fmt(steps.lam) }}</li>
+      </ul>
+
+      <h3>2) Laju Pelayanan (μ)</h3>
+      <ul>
+        <li>Rumus: μ = 1 / waktu pelayanan</li>
+        <li>μ asli = 1 / {{ fmt(steps.service_time) }} = {{ steps.mu_raw }}</li>
+        <li>μ dibulatkan 2 angka = {{ fmt(steps.mu) }}</li>
+      </ul>
+
+      <h3>3) Pemanfaatan (ρ)</h3>
+      <ul>
+        <li>Rumus: ρ = λ / (2μ)</li>
+        <li>ρ = {{ fmt(steps.lam) }} / (2 × {{ fmt(steps.mu) }}) = {{ steps.rho }}</li>
+        <li>ρ dibulatkan = {{ fmt(steps.rho_round) }}</li>
+      </ul>
+
+      <h3>4) Waktu rata-rata dalam sistem (W)</h3>
+      <ul>
+        <li>Rumus: W = 1 / (μ − λ/2)</li>
+        <li>μ − λ/2 = {{ fmt(steps.mu) }} − {{ fmt(steps.lam) }}/2 = {{ fmt(steps.mu_minus_lam_over2) }}</li>
+        <li>W = 1 / {{ fmt(steps.mu_minus_lam_over2) }} = {{ steps.W }}</li>
+        <li>W dibulatkan = {{ fmt(steps.W_round) }} menit</li>
+      </ul>
+
+      <h3>5) Waktu tunggu rata-rata dalam antrian (Wq)</h3>
+      <ul>
+        <li>Rumus: Wq = λ² / [2μ(μ − λ/2)]</li>
+        <li>λ² = ({{ fmt(steps.lam) }})² = {{ fmt(steps.lam_sq) }}</li>
+        <li>Penyebut = 2 × {{ fmt(steps.mu) }} × {{ fmt(steps.mu_minus_lam_over2) }} = {{ fmt(steps.den_wq) }}</li>
+        <li>Wq = {{ fmt(steps.lam_sq) }} / {{ fmt(steps.den_wq) }} = {{ steps.Wq }}</li>
+        <li>Wq dibulatkan = {{ fmt(steps.Wq_round) }} menit</li>
+      </ul>
+
+      <div class="footer-note">
+        Catatan: hasil di halaman ini dibulatkan agar lebih mudah dipahami.
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

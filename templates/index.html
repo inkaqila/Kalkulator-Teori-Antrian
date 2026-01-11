@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkulator Teori Antrian (Queueing Theory Calculator)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div class="brand">
+        <h1>Kalkulator Teori Antrian</h1>
+        <p class="sub">Queueing Theory Calculator — Model <b>M/M/2</b> (2 pelayan)</p>
+      </div>
+      <div class="badge">Input dalam menit</div>
+    </div>
+
+    <div class="card">
+      {% if errors %}
+        <div class="alert">
+          <b>Periksa input:</b>
+          <ul>
+            {% for e in errors %}
+              <li>{{ e }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <form action="{{ url_for('result') }}" method="post">
+        <div class="row">
+          <div>
+            <label>Waktu antar kedatangan</label>
+            <input type="text" name="interarrival" placeholder="contoh: 4" value="{{ ia }}">
+            <div class="small">Artinya rata-rata pelanggan datang tiap berapa menit.</div>
+          </div>
+
+          <div>
+            <label>Waktu pelayanan per pelayan</label>
+            <input type="text" name="service" placeholder="contoh: 3" value="{{ st }}">
+            <div class="small">Artinya rata-rata waktu melayani 1 pelanggan (di 1 loket).</div>
+          </div>
+        </div>
+
+        <button class="btn" type="submit">Hitung</button>
+        <div class="small">Contoh input: antar kedatangan = 4 menit, pelayanan = 3 menit</div>
+      </form>
+    </div>
+
+    <div class="card">
+      <p class="section-title">Apa yang dihitung?</p>
+      <ul class="small" style="margin:0 0 0 18px;">
+        <li><b>λ</b>: laju kedatangan pelanggan (pelanggan/menit)</li>
+        <li><b>μ</b>: laju pelayanan per pelayan (pelanggan/menit)</li>
+        <li><b>ρ</b>: utilisasi (seberapa sibuk pelayan)</li>
+        <li><b>W</b>: waktu rata-rata pelanggan di dalam sistem (tunggu + dilayani)</li>
+        <li><b>Wq</b>: waktu rata-rata pelanggan hanya menunggu di antrian</li>
+      </ul>
+      <div class="footer-note">Catatan: hasil dibulatkan agar mudah dibaca.</div>
+    </div>
+
+  </div>
+</body>
+</html>
